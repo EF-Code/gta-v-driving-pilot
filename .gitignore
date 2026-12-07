@@ -1,0 +1,6 @@
+.ipynb_checkpoints/
+__pycache__/
+.env
+*.safetensors
+metrics.json
+gta-v-driving-pilot/
