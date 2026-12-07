@@ -1,18 +1,27 @@
 # GTA V Driving Pilot
 
-A small vision policy that learns driving controls from recorded Grand Theft Auto V gameplay. The first milestone is to measure whether the model predicts held-out human inputs better than always choosing the most common training action.
+A vision-based behavior-cloning model for **offline driving in Grand Theft Auto V**. Given one RGB frame from recorded gameplay, a compact convolutional network predicts one of nine keyboard-action classes.
 
-## Run in Colab
+- [Trained checkpoint, inference script, and evaluation metrics on Hugging Face](https://huggingface.co/NewSonnet/gta-v-driving-pilot)
+- [Training and evaluation notebook](GTA_V_Driving_Pilot.ipynb)
 
-1. Open `GTA_V_Driving_Pilot.ipynb` in Google Colab and select a GPU runtime.
-2. Run the setup, data, training, and evaluation cells. The notebook reads a bounded sample of a pinned [GTA V driving dataset](https://huggingface.co/datasets/Iker/GTAV-Driving-Dataset) rather than downloading the whole dataset.
-3. Read the per-condition results in `metrics.json`. The validation set selects the best checkpoint; independent test shards are used only for evaluation.
-4. To upload your own weights, set the account guard to your Hugging Face username (or leave it as-is for this project's account), add an `HF_TOKEN` secret with write access, and run the optional upload cell. It refuses to upload to a public repo.
+## Evaluation
 
-The notebook exports Safetensors weights, an inference script, metrics, and a model card. No footage, credentials, or large model binaries belong in this repository.
+The reference run trained for eight epochs on a Colab T4 using 3,300 labeled frames from [Iker/GTAV-Driving-Dataset](https://huggingface.co/datasets/Iker/GTAV-Driving-Dataset). The best checkpoint was selected by macro F1 on 180 separate validation frames. The held-out baseline always predicts the most frequent action in the training sample.
 
-## Scope
+| Condition | Test frames | Model accuracy | Baseline accuracy | Model macro F1 | Baseline macro F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| City, clear | 180 | 28.9% | 32.2% | 0.083 | 0.054 |
+| City, rain | 180 | 28.3% | 19.4% | 0.195 | 0.036 |
+| Highway, day | 128 | 59.4% | 67.2% | 0.283 | 0.268 |
+| Highway, night | 136 | 69.1% | 73.5% | 0.274 | 0.282 |
 
-This is a single-frame behavior-cloning baseline for offline driving. It does not play missions, control GTA Online, or establish that the policy can complete a live route. The initial evaluation measures action predictions, not gameplay success.
+The model exceeds the baseline on accuracy in one of four conditions and on macro F1 in three of four. These results measure action prediction on recorded frames, not route completion or autonomous gameplay. Adjacent frames are correlated, and the test samples are small.
 
-Inspired by [Ali Shobeiri’s Inkling Football project](https://github.com/alishobeiri/inkling-football), which used Google Research Football, not EA FIFA.
+## Reproduce the run
+
+1. Open `GTA_V_Driving_Pilot.ipynb` in Colab and select a GPU runtime.
+2. Run the setup, data loading, training, and evaluation cells. The notebook streams a bounded sample at a pinned dataset revision.
+3. The run produces `model.safetensors`, `metrics.json`, `predict.py`, and a model card. The optional final cell uploads a separate experiment to a private Hugging Face repository.
+
+No gameplay footage or model binaries are stored in this repository. The model is not intended for GTA Online, live mission completion, or real-world vehicle control.
